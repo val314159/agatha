@@ -4,6 +4,7 @@ const UrlParams = {
         const vrmParam = new URLSearchParams(window.location.search).get('vrm');
         if (vrmParam) {
             const lower = vrmParam.toLowerCase();
+            if (lower === 'agatha' || lower === 'redhead') return '/models/agatha-redhead.vrm';
             if (lower === 'ava' || lower === 'avaavatar') {
                 console.log('URL vrm param: ava → /models/avaAvatar.vrm');
                 return '/models/avaAvatar.vrm';
@@ -22,7 +23,7 @@ const UrlParams = {
         } else {
             console.log('No vrm param in URL, using default');
         }
-        return '/models/avaAvatar.vrm';
+        return '/models/agatha-redhead.vrm';
     },
     getQueryParam: function(name) {
         const urlParams = new URLSearchParams(window.location.search);

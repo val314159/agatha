@@ -2,6 +2,7 @@ import './styles.css';
 import { AvatarViewport } from './AvatarViewport.js';
 
 const presets = new Map([
+  ['/models/agatha-redhead.vrm', { name: 'Agatha · Redhead' }],
   ['/models/avaAvatar.vrm', { name: 'Ava Avatar' }],
   ['/models/VRM1_Constraint_Twist_Sample.vrm', { name: 'VRM Twist Sample' }],
   ['/models/cube.gltf', { name: 'Block Man' }],

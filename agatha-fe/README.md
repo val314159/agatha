@@ -38,11 +38,17 @@ Then open the local Vite URL, usually `http://localhost:5173/`.
 The viewer has no AI, auth, microphone, WebSocket, or backend requirements. It
 loads:
 
+- `/models/agatha-redhead.vrm` (default)
 - `/models/avaAvatar.vrm`
 - `/models/VRM1_Constraint_Twist_Sample.vrm`
 - `/models/cube.gltf`
 
-It can also load a custom URL or local `.vrm`, `.glb`, or `.gltf` file. Vite is
+Agatha Redhead is a VRM 1.0 character with a custom face, hair, rig and
+accessories. The base meshes, morph targets and textures come from MakeHuman
+(CC0) via `ara3d-data` 1.4.0. The voice app animates her ears and tail and
+supports the custom expressions `skeptical` and `laugh`.
+
+The viewer can also load a custom URL or local `.vrm`, `.glb`, or `.gltf` file. Vite is
 configured with `publicDir: "html"` so the tracked assets in `html/models` are
 served at `/models/...`.
 
@@ -145,6 +151,7 @@ the current checkout.
 
 The avatar app supports:
 
+- `?vrm=agatha` or `?vrm=redhead` - load `/models/agatha-redhead.vrm` (default)
 - `?vrm=ava` or `?vrm=avaAvatar` - load `/models/avaAvatar.vrm`
 - `?vrm=blockman` - load `/models/cube.gltf`
 - `?vrm=constraint` or `?vrm=twist` - load
@@ -188,8 +195,6 @@ Known stale or fragile areas include:
 
 - `ui.js` references missing `Application.stopAvatarSpeech()` and
   `Application.enterContinuousMode()` methods for some shortcuts.
-- `ui.js` loads `/models/avatar.vrm` for the Agatha button, but the tracked asset
-  is `/models/avaAvatar.vrm`.
 - `danceFormat.js` and `danceSystem.js` use `window.app`; `index.html` assigns
   the app instance to `window._`.
 - `sceneRenderer.js` defines `setupLighting()` twice.

@@ -28,6 +28,8 @@ const expressionMap = {
     sad:      ["sad", "sorrow"],
     relaxed:  ["relaxed", "calm"],
     surprised:["surprised", "surprise"],
+    skeptical:["skeptical"],
+    laugh:    ["laugh"],
     neutral:  ["neutral", "default"]
 };
 
@@ -275,8 +277,13 @@ export class SceneRenderer {
                 if (obj.isBone && obj.name === 'J_Bip_C_Head') jawBone = obj;
             });
             app.lipSync.jawBone = jawBone;
-            // Frame camera using SceneRenderer's frameCamera method
-            this.frameCamera(vrm.scene);
+            if (vrm.meta?.name === 'Agatha Redhead') {
+                this.controls.target.set(0, 1.43, 0.05);
+                this.camera.position.set(0, 1.52, 0.05 + Math.max(1.18, 0.89 / this.camera.aspect));
+                this.controls.update();
+            } else {
+                this.frameCamera(vrm.scene);
+            }
             
             // Initialize animations after VRM is fully loaded
             initializeAnimations(app);

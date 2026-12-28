@@ -68,6 +68,17 @@ export function initializeAnimations(app) {
   }
   */
 
+  app.agathaRig = null;
+  if (app.currentVRM?.meta?.name === 'Agatha Redhead') {
+    const { scene, humanoid } = app.currentVRM;
+    app.agathaRig = {
+      left: scene.getObjectByName('Pinna_L'),
+      right: scene.getObjectByName('Pinna_R'),
+      tail: scene.getObjectByName('Tail_00'),
+      arms: ['leftUpperArm', 'rightUpperArm'].map(name => humanoid.getNormalizedBoneNode(name)),
+    };
+  }
+
   // Initialize idle animation states
   const s = app.sceneRenderer.idleAnimationState;
   
@@ -131,6 +142,8 @@ export function animateIdleStates(app) {
     animateHeadGlance(app, b, s);
   }
   
+  if (app.agathaRig && app.currentVRM) updateAgathaRig(app, now);
+
   // Eye darts can always run (they don't conflict with head movements)
   animateEyeDart(app, b, s);
   
@@ -161,6 +174,22 @@ if (b.leftLeg && b.rightLeg) {
       if (b.leftHand)  b.leftHand.rotation.x = THREE.MathUtils.lerp(b.leftHand.rotation.x || 0, wiggle, 0.1);
       if (b.rightHand) b.rightHand.rotation.x = THREE.MathUtils.lerp(b.rightHand.rotation.x || 0, -wiggle, 0.1);
   }
+}
+
+function updateAgathaRig(app, t) {
+  const { left, right, tail, arms } = app.agathaRig;
+  const value = name => app.currentVRM.expressionManager.getValue(name) || 0;
+  const perk = 0.20 * value('surprised') - 0.24 * value('sad');
+  const flick = Math.pow(Math.max(0, Math.sin(t * 1.4)), 32);
+  if (left) left.rotation.z = perk + 0.06 * Math.sin(1.3 * t) - 0.52 * value('skeptical');
+  if (right) right.rotation.z = -perk + 0.18 * flick + 0.12 * value('happy');
+  if (tail) tail.rotation.y = 0.19 * Math.sin(1.2 * t);
+
+  // Relax the T-pose only while the arms are idle.
+  if (!app.sceneRenderer.idleAnimationState.arms.active || app.danceFrameSystem?.isActive) return;
+  arms.forEach((arm, i) => {
+    if (arm) arm.rotation.z = (i ? 1 : -1) * (1.32 + 0.016 * Math.sin(1.6 * t));
+  });
 }
 
 // Animate lipsync for VRM/jaw/blendshapes

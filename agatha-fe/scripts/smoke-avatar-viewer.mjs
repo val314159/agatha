@@ -6,6 +6,12 @@ const executablePath = process.env.CHROMIUM_PATH || '/usr/bin/chromium-browser';
 
 const checks = [
   {
+    name: 'agatha-redhead',
+    model: '/models/agatha-redhead.vrm',
+    viewport: { width: 1280, height: 900 },
+    defaultModel: true,
+  },
+  {
     name: 'desktop-vrm',
     model: '/models/avaAvatar.vrm',
     viewport: { width: 1280, height: 900 },
@@ -43,12 +49,15 @@ async function runCheck(browser, check) {
   });
 
   const url = new URL(baseUrl);
-  url.searchParams.set('model', check.model);
+  if (!check.defaultModel) url.searchParams.set('model', check.model);
 
   await page.goto(url.toString(), { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#model-state[data-tone="ready"]', {
     timeout: 45000,
   });
+  if (check.defaultModel && await page.inputValue('#avatar-select') !== check.model) {
+    throw new Error('Expected Agatha Redhead as the default avatar');
+  }
   await page.waitForFunction(() => {
     const canvas = document.querySelector('canvas');
     return canvas && canvas.width > 0 && canvas.height > 0;

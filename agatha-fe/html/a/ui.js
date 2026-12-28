@@ -318,7 +318,7 @@ export class UI {
 
         // --- Model Load Buttons ---
         const modelLoadButtons = [
-            { id: 'load-agatha', modelPath: '/models/avatar.vrm', modelName: 'agatha' },
+            { id: 'load-agatha', modelPath: '/models/agatha-redhead.vrm', modelName: 'agatha' },
             { id: 'load-constraint', modelPath: '/models/VRM1_Constraint_Twist_Sample.vrm', modelName: 'constraint' },
             { id: 'load-blockman', modelPath: '/models/cube.gltf', modelName: 'blockman' }
         ];
