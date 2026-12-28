@@ -1,11 +1,9 @@
 # Agatha face study
 
-The voice page defaults to v2. To try the v3.0 preview, use the following paths on a server running this branch.
-
-| View | Path |
-| --- | --- |
-| Voice chat | `/a/?vrm=/models/agatha-v3/preview.vrm` |
-| Standalone viewer | `/?model=/models/agatha-v3/preview.vrm` |
+Voice chat (`/a/`) and the standalone viewer (`/`) load **v3.0** from
+[`/models/agatha-redhead.vrm`](../../html/models/agatha-redhead.vrm).
+It is identical to the archived v3.0 preview. The labels in the comparison below
+reflect the defaults when the study was made.
 
 ![Concept, v2 and v3.0 with eye detail and side profiles](renders/v3-comparison.png)
 

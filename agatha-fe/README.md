@@ -43,7 +43,8 @@ loads:
 - `/models/VRM1_Constraint_Twist_Sample.vrm`
 - `/models/cube.gltf`
 
-Agatha Redhead is a VRM 1.0 character with a custom face, hair, rig and
+Both viewers default to [Agatha Redhead v3.0](art/agatha/README.md).
+She is a VRM 1.0 character with a custom face, hair, rig and
 accessories. The base meshes, morph targets and textures come from MakeHuman
 (CC0) via `ara3d-data` 1.4.0. The voice app animates her ears and tail and
 supports the custom expressions `skeptical` and `laugh`.
