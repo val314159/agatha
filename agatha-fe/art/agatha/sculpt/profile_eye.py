@@ -36,7 +36,25 @@ def socket(p):
         * np.exp(-(((X - 0.16) / 0.064) ** 2) - ((y - 6.978) / 0.085) ** 2)
         * smooth((z - 0.975) / 0.2)
     )
-    return p + np.c_[dx * np.sign(x), dy, orbit(p)]
+    # Round the inner corner and open the medial half of the upper lid.
+    # Apply the same local deformation to the blink and expression endpoints.
+    upper = smooth((y - 6.814) / 0.044)
+    inner_lid = np.exp(-(((X - 0.193) / 0.054) ** 2))
+    dx += t * (0.011 * inner_lid - 0.011 * outer)
+    dy += t * upper * (
+        0.012 * np.exp(-(((X - 0.22) / 0.048) ** 2))
+        - 0.002 * np.exp(-(((X - 0.286) / 0.038) ** 2))
+        + 0.001 * outer
+    )
+    # Let the lower lid meet the iris with a gentle curve, above the tear duct.
+    dy += t * (1 - upper) * (
+        0.015 * np.exp(-(((X - 0.199) / 0.057) ** 2))
+        + 0.005 * np.exp(-(((X - 0.368) / 0.055) ** 2))
+    )
+    dy -= 0.012 * t * np.exp(-(((X - 0.153) / 0.024) ** 2))
+    # Wrap the corners over the sclera as they move toward the pupil.
+    dz = orbit(p) + t * (0.012 * outer + 0.014 * inner_lid)
+    return p + np.c_[dx * np.sign(x), dy, dz]
 
 
 def shape(p):

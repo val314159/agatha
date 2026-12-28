@@ -3,7 +3,7 @@
 import json
 
 import numpy as np
-from export import buf, g
+from export import VERSION, buf, g
 from rig import origin, unit
 
 
@@ -11,7 +11,7 @@ def save(path, **data):
     path.write_text(
         json.dumps(
             {
-                "version": "3.0-preview",
+                "version": VERSION,
                 "units": "m",
                 "up": "+Y",
                 "forward": "+Z",

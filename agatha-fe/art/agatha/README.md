@@ -2,8 +2,17 @@
 
 Voice chat (`/a/`) and the standalone viewer (`/`) load **v3.0** from
 [`/models/agatha-redhead.vrm`](../../html/models/agatha-redhead.vrm).
-It is identical to the archived v3.0 preview. The labels in the comparison below
-reflect the defaults when the study was made.
+For the **v3.1 eye preview**, open `/a/?vrm=v3.1` or select **Agatha · v3.1 preview** in the viewer. Return to `/a/` for v3.0.
+
+![Studio concept, v3.0 and v3.1 with aligned eye details](renders/v3.1-comparison.png)
+
+The v3.1 sculpt rounds the upper lids, lifts the lower lids near the tear ducts and tapers the lashes at the outer corners. The catchlights sit higher on the iris. Both models use the same camera and lighting here. The lid texture still stretches a little during a full blink.
+
+[Front](renders/v3.1-front.png) · [Eyes](renders/v3.1-eyes.png) · [Three-quarter](renders/v3.1-three-quarter.png) · [Blink](renders/v3.1-blink.png)
+
+### Earlier profile study
+
+The default is identical to the archived v3.0 preview. The labels below reflect the defaults when the study was made.
 
 ![Concept, v2 and v3.0 with eye detail and side profiles](renders/v3-comparison.png)
 
@@ -19,15 +28,15 @@ The [study index](studies/views.tsv) lists 197 additional views and crops with t
 
 ### Geometry
 
-The renderer only loads the [VRM](../../html/models/agatha-v3/preview.vrm). Two optional inspection files live beside it under `/models/agatha-v3/`. Both use the neutral pose in meters with +Y up, +Z forward and zero-based indices. Arrays are flat.
+The v3.1 preview only loads the [VRM](../../html/models/agatha-v3.1/preview.vrm). Two optional inspection files live beside it under `/models/agatha-v3.1/`. Both use the neutral pose in meters with +Y up, +Z forward and zero-based indices. Arrays are flat. The [v3.0 files](../../html/models/agatha-v3/) and [v3.0 builder](https://github.com/val314159/agatha/tree/f29abd017b50477b7f25882337fb011047cb083f/agatha-fe/art/agatha/sculpt) remain available for comparison.
 
-- [head.json](../../html/models/agatha-v3/head.json) contains `meshes.face`, `headAndJaw`, `eyes`, `lashes`, `teeth` and `mouth`. Each mesh has its own XYZ `positions`, XYZ `normals`, index triples in `triangles` and optional `uv` pairs. The face alone has 11,346 vertices and 22,464 triangles. The VRM contains the hair, textures, skeleton and expressions.
-- [head-cage.json](../../html/models/agatha-v3/head-cage.json) holds the 4,350 control points and 4,324 quads before subdivision. Compare `basePositions` with `positions` to see the effect of the face and profile passes. Each group of four indices in `quads` defines one quad. `faceQuads` lists the quad numbers for the face. `sourceVertexIndices` maps each point to the base mesh.
+- [head.json](../../html/models/agatha-v3.1/head.json) contains `meshes.face`, `headAndJaw`, `eyes`, `lashes`, `teeth` and `mouth`. Each mesh has its own XYZ `positions`, XYZ `normals`, index triples in `triangles` and optional `uv` pairs. The face alone has 11,346 vertices and 22,464 triangles. The VRM contains the hair, textures, skeleton and expressions.
+- [head-cage.json](../../html/models/agatha-v3.1/head-cage.json) holds the 4,350 control points and 4,324 quads before subdivision. Compare `basePositions` with `positions` to see the effect of the face and profile passes. Each group of four indices in `quads` defines one quad. `faceQuads` lists the quad numbers for the face. `sourceVertexIndices` maps each point to the base mesh.
 
 For the face alone, run this in the browser console on the same origin.
 
 ```js
-const head = await fetch('/models/agatha-v3/head.json').then(r => r.json())
+const head = await fetch('/models/agatha-v3.1/head.json').then(r => r.json())
 const { positions, normals, triangles, uv } = head.meshes.face
 ```
 
@@ -47,4 +56,4 @@ export AGATHA_ASSETS="$data/node_modules/ara3d-data/assets"
 python3 build.py
 ```
 
-By default this writes the preview and both JSON files to `agatha-fe/html/models/agatha-v3/`. Use `python3 build.py --out /tmp/agatha-study` to try a change separately.
+By default this writes the preview and both JSON files to `agatha-fe/html/models/agatha-v3.1/`. Use `python3 build.py --out /tmp/agatha-study` to try a change separately.

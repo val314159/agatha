@@ -5,8 +5,10 @@ from pathlib import Path
 import numpy as np
 from rig import J, assets, bones, fixweights, human, names, origin, parent, unit
 
+VERSION = "3.1-preview"
+
 g = dict(
-    asset=dict(version="2.0", generator="Agatha | Redhead 3.0 preview"),
+    asset=dict(version="2.0", generator="Agatha | Redhead 3.1 preview"),
     nodes=[],
     meshes=[],
     materials=[],
@@ -217,7 +219,7 @@ def write(path):
         specVersion="1.0",
         meta=dict(
             name="Agatha Redhead",
-            version="3.0-preview",
+            version=VERSION,
             authors=["Val"],
             references=["MakeHuman CC0 body and motion targets via ara3d-data 1.4.0"],
             licenseUrl="https://vrm.dev/licenses/1.0/",

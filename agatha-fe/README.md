@@ -39,6 +39,7 @@ The viewer has no AI, auth, microphone, WebSocket, or backend requirements. It
 loads:
 
 - `/models/agatha-redhead.vrm` (default)
+- `/models/agatha-v3.1/preview.vrm` (eye study)
 - `/models/avaAvatar.vrm`
 - `/models/VRM1_Constraint_Twist_Sample.vrm`
 - `/models/cube.gltf`
@@ -153,6 +154,7 @@ the current checkout.
 The avatar app supports:
 
 - `?vrm=agatha` or `?vrm=redhead` - load `/models/agatha-redhead.vrm` (default)
+- `?vrm=v3.1` - preview the revised eyes from `/models/agatha-v3.1/preview.vrm`
 - `?vrm=ava` or `?vrm=avaAvatar` - load `/models/avaAvatar.vrm`
 - `?vrm=blockman` - load `/models/cube.gltf`
 - `?vrm=constraint` or `?vrm=twist` - load

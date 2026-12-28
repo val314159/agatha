@@ -123,17 +123,19 @@ def body(output):
     topY = np.interp(
         X,
         [0, 0.15, 0.18, 0.21, 0.245, 0.285, 0.32, 0.36, 0.384, 0.414, 0.5],
-        [660, 650, 629, 611, 601, 595, 595, 599, 606, 617, 612],
+        [660, 640, 595, 582, 573, 566, 562, 559, 556, 552, 556],
     )
     botY = np.interp(
         X,
         [0, 0.15, 0.18, 0.21, 0.245, 0.285, 0.32, 0.36, 0.384, 0.414, 0.5],
-        [660, 659, 652, 651, 652, 654, 654, 649, 640, 625, 624],
+        [660, 658, 650, 651, 653, 654, 654, 650, 641, 625, 624],
     )
-    ey = np.where(y > 0.5 * (top + bot), topY - (y - top) * 658, botY - (y - bot) * 610)
-    ey -= 15 * np.exp(-(((y - top - 0.021) / 0.021) ** 2))
+    # Sample clear skin above the painted fringe. The lashes move with the lid.
+    ey = np.where(y > 0.5 * (top + bot), topY - (y - top) * 205, botY - (y - bot) * 610)
     u = u * (1 - eye) + (563 + screenX * np.sign(x)) * eye
     t = t * (1 - eye) + ey * eye
+    brow_height = 10 * np.exp(-(((X - 0.19) / 0.12) ** 2)) - 7 * smooth((X - 0.28) / 0.12)
+    t += brow_height * smooth((y - 6.93) / 0.06) * smooth((7.2 - y) / 0.1) * smooth((z - 1.0) / 0.15)
     u += 7 * smooth((0.34 - X) / 0.095) * smooth((0.16 - abs(y - 6.24)) / 0.07)
     u, t = chinUV(face, u, t)
     u -= 2 * np.sign(x) * smooth((abs(x) - 0.132) / 0.070) * np.exp(-(((y - 6.23) / 0.132) ** 4))
@@ -158,7 +160,7 @@ def body(output):
     col[oral] = [0.18, 0.061, 0.055]
     # Darken the lid rims from the inside of the socket.
     edge = smooth((0.17 - abs(X - 0.29)) / 0.038) * smooth((z - 1.055) / 0.13)
-    lid = np.exp(-(((y - top) / 0.017) ** 2)) * 0.86 + np.exp(-(((y - bot) / 0.011) ** 2)) * 0.38
+    lid = np.exp(-(((y - top) / 0.014) ** 2)) * 0.75 + np.exp(-(((y - bot) / 0.012) ** 2)) * 0.22
     col *= np.maximum(0.15, 1 - edge * lid)[:, None]
     col *= 1 - 0.14 * np.exp(-(((y[:, None] - 5.83) / 0.066) ** 2))
     P = skin(face, weights)
@@ -179,8 +181,21 @@ def body(output):
         idx = displacement.any(1)
         t2[key][idx] = refine_contours(old[idx] + displacement[idx]) - P2[idx]
     N2 = normal(P2, Q[:, [0, 1, 2, 0, 2, 3]].reshape(-1, 3))
-    # Occlusion inside the nostril cavity.
     X2, Y2, Z2 = P2.T
+    # Place the portrait's crease above the mobile upper lid. Sample on the
+    # subdivided surface to keep the arc smooth at the corners.
+    arch = 6.933 - 3.42 * (abs(X2) - 0.304) ** 2
+    dist = abs(Y2 - arch)
+    fold = smooth((0.138 - abs(abs(X2) - 0.301)) / 0.036) * smooth((Z2 - 1.12) / 0.07)
+    crease_y = np.interp(
+        abs(uv2[:, 0] * 1122 - 563),
+        [100, 120, 140, 160, 185, 212, 242, 260, 278, 310],
+        [627, 607, 592, 581, 574, 573, 573, 574, 575, 587],
+    )
+    crease = fold * np.exp(-((dist / 0.015) ** 2))
+    uv2[:, 1] += crease * (crease_y / 1402 - uv2[:, 1])
+    col2 *= (1 - 0.74 * crease)[:, None]
+    # Occlusion inside the nostril cavity.
     shade = np.exp(
         -(((abs(X2) - 0.087) / 0.039) ** 4) - ((Y2 - 6.449) / 0.035) ** 4 - ((Z2 - 1.451) / 0.053) ** 4
     )
@@ -258,16 +273,22 @@ def features(face_cage, shifts):
     p[:, 1] += np.sign(x) * (x - 0.29 * np.sign(x)) * 0.088
     p[:, 0] += (x - 0.29 * np.sign(x)) * 0.135
     p[:, 2] -= 0.047 + 0.012 * smooth((abs(x) - 0.35) / 0.066)
-    eye = np.c_[0.5 + (x - 0.295 * np.sign(x)) * 0.178 / 0.058, 0.5 - (y - 6.855) * 0.178 / 0.058]
+    eye = np.c_[0.5 + (x - 0.297 * np.sign(x)) * 0.178 / 0.058, 0.5 - (y - 6.86) * 0.178 / 0.058]
+    # Compress the reflection inside the pupil. Keep it on the rotating eye.
+    glint = eye - [0.526, 0.484]
+    eye += glint * [0.59, 0.93] * np.exp(-((glint / 0.063) ** 2).sum(1))[:, None]
+    # Extend the lighter sclera on either side without widening the iris.
+    eye[:, 0] -= np.sign(eye[:, 0] - 0.5) * 0.48 * np.maximum(abs(eye[:, 0] - 0.5) - 0.20, 0)
     eye = np.clip(eye, 0.006, 0.994)
-    rim = smooth((abs(abs(x) - 0.285) - 0.048) / 0.099)
-    shade = (1.0 - 0.85 * smooth((y - 6.82) / 0.054)) * (1 - 0.84 * rim) * 0.85
+    rim = smooth((abs(abs(x) - 0.286) - 0.062) / 0.083)
+    shade = (1.0 - 0.78 * smooth((y - 6.843) / 0.052)) * (1 - 0.83 * rim)
+    shade *= 1 - 0.59 * np.exp(-(((abs(x) - 0.297) / 0.054) ** 4) - ((y - 6.86) / 0.056) ** 4)
     mesh(
         "Hazel eyes",
         p,
         f,
         w,
-        mat("Hazel", "fff9f5", here / "maps/hazel.png", rough=0.73, emit=0.28),
+        mat("Hazel", "fff9f5", here / "maps/hazel.png", rough=0.83, emit=0.30),
         eye,
         colors=np.tile(shade[:, None], (1, 3)),
     )
@@ -318,7 +339,7 @@ if __name__ == "__main__":
     from geometry import save_head
 
     parser = argparse.ArgumentParser(description="Build the Agatha v3 preview and neutral head geometry")
-    parser.add_argument("--out", type=Path, default=here.parents[2] / "html/models/agatha-v3")
+    parser.add_argument("--out", type=Path, default=here.parents[2] / "html/models/agatha-v3.1")
     output = parser.parse_args().out
     output.mkdir(parents=True, exist_ok=True)
     features(*body(output))

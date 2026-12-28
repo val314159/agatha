@@ -12,6 +12,11 @@ const checks = [
     defaultModel: true,
   },
   {
+    name: 'agatha-v3.1',
+    model: '/models/agatha-v3.1/preview.vrm',
+    viewport: { width: 390, height: 844 },
+  },
+  {
     name: 'desktop-vrm',
     model: '/models/avaAvatar.vrm',
     viewport: { width: 1280, height: 900 },
