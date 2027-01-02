@@ -1,17 +1,28 @@
 
 # Postgres Variables
-PG = pg15
+PG = pg19
 PG_PORT = 54321
 PG_CONTAINER_NAME = pgvector
-PG_DATA_DIR = ./data/postgres
+PG_DATA_DIR = ./data/postgresql
+PGVECTOR_VERSION=1.0.0
 
 U=uv run --env-file=.env 
 
-# Docker run options - use env file for most vars, override port
-V = --rm --env-file=.env -p${PG_PORT}:5432 \
-	--name pgvector pgvector/pgvector:0.8.0-${PG}
+# Docker run options
+V = --rm --env-file=.env \
+        --network=host \
+        --security-opt seccomp=unconfined \
+        --ulimit memlock=-1:-1 \
+        --ulimit nofile=65536:65536 \
+        --shm-size=4g \
+        -v ${PG_DATA_DIR}:/var/lib/postgresql \
+        --name pgvector pgvector/pgvector:${PGVECTOR_VERSION}-${PG} \
+        -c port=${PG_PORT} \
+        -c io_method=io_uring \
+	-c random_page_cost=1.1 \
+	-c effective_io_concurrency=20
 
-P=postgres://$$POSTGRES_USER:$$POSTGRES_PASSWORD@localhost:5432/$$POSTGRES_DB
+P=postgres://$$POSTGRES_USER:$$POSTGRES_PASSWORD@$$POSTGRES_HOST:$$POSTGRES_PORT/$$POSTGRES_DB
 
 all:: setup modelfiles
 
@@ -39,6 +50,9 @@ pgvector-start: _pgvector-start pgvector-wait-1 reset-db
 
 pgvector-wait-1: pgvector-wait
 	sleep 2
+
+pgstart:
+	docker run ${V}
 
 _pgvector-start:
 	docker run -d ${V}
